@@ -4,6 +4,7 @@ brew "direnv"
 brew "gh"
 brew "node", link: false
 brew "node@24", link: true
+brew "pre-commit"
 brew "qpdf"
 brew "rtk"
 brew "tfenv"
@@ -12,3 +13,4 @@ cask "battery"
 cask "clipy"
 cask "gcloud-cli"
 cask "rectangle"
+npm "corepack"
