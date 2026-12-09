@@ -6,7 +6,10 @@ mode="$1"
 # hook の入力に背景タスクの情報は無いため、transcript の「開始した ID」と「完了通知の task-id」の差で判定する。
 if [ "$mode" = yellow ] && [ ! -t 0 ]; then
   tp=$(sed -n 's/.*"transcript_path" *: *"\([^"]*\)".*/\1/p' 2>/dev/null | head -1)
-  if [ -n "$tp" ] && [ -r "$tp" ]; then
+  # /clear 直後のようにまだ Claude の応答が無いセッションでは、idle_prompt でも「作業が止まった」わけではないので yellow にしない
+  if [ -n "$tp" ] && [ -r "$tp" ] && ! grep -q '"type":"assistant"' "$tp" 2>/dev/null; then
+    mode=reset
+  elif [ -n "$tp" ] && [ -r "$tp" ]; then
     started=$(grep -o 'Command running in background with ID: [a-z0-9]*' "$tp" 2>/dev/null | awk '{print $NF}' | sort -u)
     finished=$(grep -o '<task-id>[a-z0-9]*</task-id>[^<]*<tool-use-id>[^<]*</tool-use-id>[^<]*<output-file>[^<]*</output-file>[^<]*<status>\(completed\|failed\|killed\)' "$tp" 2>/dev/null | sed 's/^<task-id>\([a-z0-9]*\)<.*/\1/' | sort -u)
     running=$(comm -23 <(printf '%s\n' "$started") <(printf '%s\n' "$finished") | grep -c .)
