@@ -18,9 +18,9 @@ if [ "$mode" = yellow ] && [ ! -t 0 ]; then
 fi
 
 case "$mode" in
-  red)    seq='\033]6;1;bg;red;brightness;255\a\033]6;1;bg;green;brightness;60\a\033]6;1;bg;blue;brightness;60\a\033]11;#4a1010\a' ;;
-  yellow|ask) seq='\033]6;1;bg;red;brightness;255\a\033]6;1;bg;green;brightness;190\a\033]6;1;bg;blue;brightness;0\a\033]11;#4a3a00\a' ;;
-  reset)  seq='\033]6;1;bg;*;default\a\033]111\a' ;;
+  red)    seq='\033]11;#4a1010\a' ;;
+  yellow|ask) seq='\033]11;#4a3a00\a' ;;
+  reset)  seq='\033]111\a' ;;
   *) exit 0 ;;
 esac
 target=""
