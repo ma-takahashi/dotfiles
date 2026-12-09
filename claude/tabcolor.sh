@@ -16,7 +16,7 @@ fi
 
 case "$mode" in
   red)    seq='\033]6;1;bg;red;brightness;255\a\033]6;1;bg;green;brightness;60\a\033]6;1;bg;blue;brightness;60\a\033]11;#4a1010\a' ;;
-  yellow) seq='\033]6;1;bg;red;brightness;255\a\033]6;1;bg;green;brightness;190\a\033]6;1;bg;blue;brightness;0\a\033]11;#4a3a00\a' ;;
+  yellow|ask) seq='\033]6;1;bg;red;brightness;255\a\033]6;1;bg;green;brightness;190\a\033]6;1;bg;blue;brightness;0\a\033]11;#4a3a00\a' ;;
   reset)  seq='\033]6;1;bg;*;default\a\033]111\a' ;;
   *) exit 0 ;;
 esac
@@ -29,6 +29,15 @@ while [ -n "$pid" ] && [ "$pid" -gt 1 ]; do
   done
   pid=$(sed -E 's/^[0-9]+ \(.*\) [A-Z] ([0-9]+) .*/\1/' "/proc/$pid/stat" 2>/dev/null || true)
 done
+# macOS には /proc が無いので、ps で祖先プロセスの tty を探す
+if [ -z "$target" ] && [ ! -d /proc/$$ ]; then
+  pid=$$
+  while [ -n "$pid" ] && [ "$pid" -gt 1 ]; do
+    set -- $(ps -o tty=,ppid= -p "$pid" 2>/dev/null)
+    case "$1" in ttys*) target="/dev/$1"; break ;; esac
+    pid=$2
+  done
+fi
 if [ -z "$target" ] && ( : > /dev/tty ) 2>/dev/null; then target=/dev/tty; fi
 echo "$(date +%T) $mode -> ${target:-none}" >> /tmp/tabcolor-hook.log
 if [ -n "$target" ]; then { printf "$seq" > "$target"; } 2>/dev/null || true; fi
